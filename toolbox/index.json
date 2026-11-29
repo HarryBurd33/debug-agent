@@ -3,6 +3,28 @@
   "project_id": "debug-agent",
   "resources": [
     {
+      "id": "gitattributes",
+      "purpose": "Keep indexed resource bytes stable across Git checkouts.",
+      "kind": "reference",
+      "location": ".gitattributes",
+      "version": "sha256:087c9957719dc5c25df7c5fd6e7cdb98fe09c217e473e71eda2b541b93f95f7b",
+      "input_contract": "Git checkout of this repository",
+      "output_contract": "Canonical text line endings; binary files are preserved",
+      "dependencies": [],
+      "status": "validated",
+      "used_by": [
+        "step-01"
+      ],
+      "validation": {
+        "method": "Portable export inspection",
+        "evidence": [
+          "VALIDATION.md"
+        ]
+      },
+      "replaces": null,
+      "reuse_decision": "Added a Git attribute for the byte-pinned resource inventory."
+    },
+    {
       "id": "gitignore",
       "purpose": "Reusable debugging resource .gitignore",
       "kind": "reference",
