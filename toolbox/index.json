@@ -3,6 +3,28 @@
   "project_id": "debug-agent",
   "resources": [
     {
+      "id": "portable-ci-workflow",
+      "purpose": "Run the offline package verification on pushes to main and pull requests",
+      "kind": "reference",
+      "location": ".github/workflows/verify.yml",
+      "version": "sha256:626e0517d0758c86d6182d2e5b67e0ed4aa9e2fe2b0592f6ef4efdf72feb3cf6",
+      "input_contract": "Source checkout on the hosted runner",
+      "output_contract": "Offline test and integrity-check status",
+      "dependencies": [],
+      "status": "validated",
+      "validation": {
+        "method": "Local component verification; hosted execution is reported separately.",
+        "evidence": [
+          "VALIDATION.md"
+        ]
+      },
+      "used_by": [
+        "step-01"
+      ],
+      "replaces": null,
+      "reuse_decision": "Added a CI entry for the existing portable package checks."
+    },
+    {
       "id": "gitattributes",
       "purpose": "Keep indexed resource bytes stable across Git checkouts.",
       "kind": "reference",

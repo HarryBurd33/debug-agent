@@ -1,0 +1,58 @@
+name: Verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Verify indexed skill resources after a CRLF-configured checkout
+        shell: bash
+        run: |
+          stage="$(mktemp -d "${RUNNER_TEMP}/debug-agent.XXXXXX")"
+          git -c core.autocrlf=true checkout-index --all --prefix="$stage/"
+          cd "$stage"
+          python -B - <<'PYTHON'
+          import hashlib
+          import json
+          from pathlib import Path
+          import re
+          from urllib.parse import unquote, urlsplit
+
+          root = Path.cwd()
+          inventory = json.loads((root / 'toolbox/index.json').read_text(encoding='utf-8'))
+          resources = inventory['resources']
+          assert inventory['project_id'] == 'debug-agent'
+          assert len({entry['id'] for entry in resources}) == len(resources)
+          for entry in resources:
+              path = root / entry['location']
+              assert path.is_file() and path.resolve().is_relative_to(root), path
+              version = entry['version']
+              if version.startswith('sha256:'):
+                  assert hashlib.sha256(path.read_bytes()).hexdigest() == version[7:], path
+              else:
+                  assert entry['location'] == 'toolbox/index.json', path
+              for evidence in entry['validation']['evidence']:
+                  assert (root / evidence).is_file(), evidence
+          assert (root / 'SKILL.md').read_bytes().startswith(b'---\nname: debug-agent\n')
+          assert (root / 'LICENSE').read_bytes().startswith(b'MIT License')
+          for document in root.rglob('*.json'):
+              json.loads(document.read_text(encoding='utf-8'))
+          for document in root.rglob('*.md'):
+              for target in re.findall(r'\]\(([^)]+)\)', document.read_text(encoding='utf-8')):
+                  link = urlsplit(target)
+                  if link.scheme or link.netloc or not link.path:
+                      continue
+                  destination = (document.parent / unquote(link.path)).resolve()
+                  assert destination.is_relative_to(root) and destination.exists(), (document, target)
+          PYTHON
