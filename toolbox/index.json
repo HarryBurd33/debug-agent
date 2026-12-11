@@ -7,7 +7,7 @@
       "purpose": "Run the offline package verification on pushes to main and pull requests",
       "kind": "reference",
       "location": ".github/workflows/verify.yml",
-      "version": "sha256:626e0517d0758c86d6182d2e5b67e0ed4aa9e2fe2b0592f6ef4efdf72feb3cf6",
+      "version": "sha256:b565471525ed342f1f5b7f6b1120afb07bc99bcdc2a1da31aca930dfb7af6291",
       "input_contract": "Source checkout on the hosted runner",
       "output_contract": "Offline test and integrity-check status",
       "dependencies": [],
@@ -377,6 +377,28 @@
       },
       "replaces": null,
       "reuse_decision": "Retain historical 0.7 cases while adding the current 0.8 contract."
+    },
+    {
+      "id": "roblox-handoff-maintenance-validation",
+      "purpose": "Record the observed checkpoint handoff validation and recovery lessons",
+      "kind": "reference",
+      "location": "docs/validation/roblox-handoff-maintenance.md",
+      "version": "sha256:e86feb51407974f69b98886f7d3aef83dde8e7d873f64b2d13bf59b70a69832e",
+      "input_contract": "Historical checkpoint handoff observations",
+      "output_contract": "Evidence of the observed handoff and its limitations",
+      "dependencies": [],
+      "status": "validated",
+      "validation": {
+        "method": "Staged inventory coverage and byte hash check",
+        "evidence": [
+          "docs/validation/roblox-handoff-maintenance.md"
+        ]
+      },
+      "used_by": [
+        "step-06"
+      ],
+      "replaces": null,
+      "reuse_decision": "Index the existing public validation record."
     }
   ]
 }
