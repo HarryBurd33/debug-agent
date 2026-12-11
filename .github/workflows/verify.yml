@@ -34,6 +34,13 @@ jobs:
           resources = inventory['resources']
           assert inventory['project_id'] == 'debug-agent'
           assert len({entry['id'] for entry in resources}) == len(resources)
+          indexed_files = {entry['location'] for entry in resources}
+          assert len(indexed_files) == len(resources), 'Duplicate inventory location'
+          staged_files = {path.relative_to(root).as_posix() for path in root.rglob('*')
+                          if path.is_file() or path.is_symlink()}
+          missing = sorted(staged_files - indexed_files)
+          extra = sorted(indexed_files - staged_files)
+          assert not missing and not extra, f'Unindexed staged files: {missing}; unstaged inventory locations: {extra}'
           for entry in resources:
               path = root / entry['location']
               assert path.is_file() and path.resolve().is_relative_to(root), path
